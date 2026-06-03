@@ -1,6 +1,6 @@
 # School Management System
-**Django + PostgreSQL + HTML/CSS/JavaScript**  
-By Muhammad Danish — Python AI Engineer
+Django + PostgreSQL + HTML/CSS/JavaScript**  
+
 
 ---
 
