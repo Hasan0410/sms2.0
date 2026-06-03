@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Delete Course{% endblock %}
+{% block page_title %}Delete Course{% endblock %}
+
+{% block content %}
+<div class="form-wrapper">
+    <div class="card danger-card">
+        <h3>⚠️ Confirm Delete</h3>
+        <p>Delete course <strong>{{ object.code }} — {{ object.title }}</strong>?</p>
+        <p class="text-muted">All enrollments for this course will also be deleted.</p>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-actions">
+                <button type="submit" class="btn btn-danger">Yes, Delete</button>
+                <a href="{% url 'school:course-list' %}" class="btn btn-ghost">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

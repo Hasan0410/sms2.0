@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Teachers{% endblock %}
+{% block page_title %}Teachers{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'school:teacher-add' %}" class="btn btn-primary">+ Add Teacher</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <form class="search-form" method="get">
+            <input type="text" name="q" value="{{ query }}" placeholder="Search teachers…" class="search-input">
+            <button type="submit" class="btn btn-ghost">Search</button>
+            {% if query %}<a href="{% url 'school:teacher-list' %}" class="btn btn-ghost">✕ Clear</a>{% endif %}
+        </form>
+    </div>
+    {% if teachers %}
+    <table class="table">
+        <thead>
+            <tr><th>Name</th><th>Subject</th><th>Email</th><th>Joined</th><th>Courses</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+            {% for teacher in teachers %}
+            <tr>
+                <td><strong>{{ teacher.name }}</strong></td>
+                <td>{{ teacher.subject }}</td>
+                <td>{{ teacher.email }}</td>
+                <td>{{ teacher.joining_date|date:"d M Y" }}</td>
+                <td>{{ teacher.course_count }}</td>
+                <td class="actions">
+                    <a href="{% url 'school:teacher-edit' teacher.pk %}" class="btn btn-sm btn-outline">Edit</a>
+                    <a href="{% url 'school:teacher-delete' teacher.pk %}" class="btn btn-sm btn-danger">Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty-state">No teachers yet. <a href="{% url 'school:teacher-add' %}">Add one →</a></p>
+    {% endif %}
+</div>
+{% endblock %}

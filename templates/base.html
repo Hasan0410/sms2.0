@@ -1,0 +1,73 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}School MS{% endblock %} — School Management System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-logo">
+            <span class="logo-icon">🏫</span>
+            <span class="logo-text">SchoolMS</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="{% url 'school:dashboard' %}" class="nav-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                <span class="nav-icon">📊</span> Dashboard
+            </a>
+            <div class="nav-section">Students</div>
+            <a href="{% url 'school:student-list' %}" class="nav-item {% if 'student' in request.resolver_match.url_name %}active{% endif %}">
+                <span class="nav-icon">🎓</span> Students
+            </a>
+            <div class="nav-section">Staff</div>
+            <a href="{% url 'school:teacher-list' %}" class="nav-item {% if 'teacher' in request.resolver_match.url_name %}active{% endif %}">
+                <span class="nav-icon">👨‍🏫</span> Teachers
+            </a>
+            <div class="nav-section">Academics</div>
+            <a href="{% url 'school:course-list' %}" class="nav-item {% if 'course' in request.resolver_match.url_name %}active{% endif %}">
+                <span class="nav-icon">📚</span> Courses
+            </a>
+            <a href="{% url 'school:enrollment-list' %}" class="nav-item {% if 'enrollment' in request.resolver_match.url_name %}active{% endif %}">
+                <span class="nav-icon">📋</span> Enrollments
+            </a>
+            <a href="{% url 'school:grade-report' %}" class="nav-item {% if 'grade' in request.resolver_match.url_name %}active{% endif %}">
+                <span class="nav-icon">📈</span> Grades
+            </a>
+            <div class="nav-section">Admin</div>
+            <a href="/admin/" class="nav-item">
+                <span class="nav-icon">⚙️</span> Admin Panel
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main content -->
+    <div class="main">
+        <header class="topbar">
+            <button class="menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')" aria-label="Toggle menu">☰</button>
+            <div class="topbar-title">{% block page_title %}Dashboard{% endblock %}</div>
+            <div class="topbar-actions">{% block topbar_actions %}{% endblock %}</div>
+        </header>
+
+        <main class="content">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+
+<script src="{% static 'js/main.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

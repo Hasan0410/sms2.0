@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Students{% endblock %}
+{% block page_title %}Students{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'school:student-add' %}" class="btn btn-primary">+ Add Student</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <form class="search-form" method="get">
+            <input type="text" name="q" value="{{ query }}" placeholder="Search by name or roll no…" class="search-input" id="search">
+            <button type="submit" class="btn btn-ghost">Search</button>
+            {% if query %}<a href="{% url 'school:student-list' %}" class="btn btn-ghost">✕ Clear</a>{% endif %}
+        </form>
+        <span class="text-muted">{{ total }} student{{ total|pluralize }}</span>
+    </div>
+
+    {% if students %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Roll No</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Joined</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for student in students %}
+            <tr class="student-row" data-name="{{ student.name }}">
+                <td><strong>{{ student.name }}</strong></td>
+                <td><code>{{ student.roll_no }}</code></td>
+                <td>{{ student.email }}</td>
+                <td>{{ student.phone|default:"—" }}</td>
+                <td>{{ student.created_at|date:"d M Y" }}</td>
+                <td class="actions">
+                    <a href="{% url 'school:student-detail' student.pk %}" class="btn btn-sm btn-ghost">View</a>
+                    <a href="{% url 'school:student-edit' student.pk %}" class="btn btn-sm btn-outline">Edit</a>
+                    <a href="{% url 'school:student-delete' student.pk %}" class="btn btn-sm btn-danger">Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}" class="btn btn-ghost">← Prev</a>
+        {% endif %}
+        <span class="page-info">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}" class="btn btn-ghost">Next →</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <p class="empty-state">
+        {% if query %}No students match "{{ query }}".{% else %}No students yet. <a href="{% url 'school:student-add' %}">Add one →</a>{% endif %}
+    </p>
+    {% endif %}
+</div>
+{% endblock %}

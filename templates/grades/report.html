@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}Grade Report{% endblock %}
+{% block page_title %}Grade Report{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'school:grade-add' %}" class="btn btn-primary">+ Add Grade</a>
+{% endblock %}
+
+{% block content %}
+<!-- Stats Row -->
+<div class="stats-grid stats-grid-3">
+    <div class="stat-card stat-green">
+        <div class="stat-icon">📊</div>
+        <div class="stat-body">
+            <div class="stat-num">{{ stats.avg }}</div>
+            <div class="stat-label">Average Marks</div>
+        </div>
+    </div>
+    <div class="stat-card stat-blue">
+        <div class="stat-icon">🏆</div>
+        <div class="stat-body">
+            <div class="stat-num">{{ stats.highest }}</div>
+            <div class="stat-label">Highest Marks</div>
+        </div>
+    </div>
+    <div class="stat-card stat-amber">
+        <div class="stat-icon">📉</div>
+        <div class="stat-body">
+            <div class="stat-num">{{ stats.lowest }}</div>
+            <div class="stat-label">Lowest Marks</div>
+        </div>
+    </div>
+</div>
+
+<div class="dash-row">
+    <!-- Chart -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Grade Distribution</h3>
+        </div>
+        <canvas id="gradeChart" height="220"></canvas>
+        <div class="grade-legend">
+            {% for letter, count in grade_counts.items %}
+            <div class="legend-item">
+                <span class="badge badge-{{ letter }}">{{ letter }}</span>
+                <span>{{ count }} students</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Filter + Table -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">All Grades</h3>
+            <form method="get" class="search-form">
+                <select name="course" class="form-control" onchange="this.form.submit()">
+                    <option value="">All Courses</option>
+                    {% for c in courses %}
+                    <option value="{{ c.pk }}" {% if selected_course == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.code }} — {{ c.title }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
+        {% if grades %}
+        <table class="table">
+            <thead><tr><th>Student</th><th>Course</th><th>Marks</th><th>Grade</th><th>Remarks</th></tr></thead>
+            <tbody>
+                {% for g in grades %}
+                <tr>
+                    <td>{{ g.enrollment.student.name }}</td>
+                    <td><code>{{ g.enrollment.course.code }}</code></td>
+                    <td><strong>{{ g.marks }}</strong></td>
+                    <td><span class="badge badge-{{ g.grade }}">{{ g.grade }}</span></td>
+                    <td class="text-muted">{{ g.remarks|default:"—" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="empty-state">No grades recorded yet. <a href="{% url 'school:grade-add' %}">Add one →</a></p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+const ctx = document.getElementById('gradeChart').getContext('2d');
+new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+        labels: ['A', 'B', 'C', 'D', 'F'],
+        datasets: [{
+            data: {{ grade_counts_json }},
+            backgroundColor: ['#10b981','#3b82f6','#f59e0b','#f97316','#ef4444'],
+            borderWidth: 0,
+        }]
+    },
+    options: {
+        cutout: '65%',
+        plugins: { legend: { position: 'bottom' } }
+    }
+});
+</script>
+{% endblock %}

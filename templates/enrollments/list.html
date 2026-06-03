@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Enrollments{% endblock %}
+{% block page_title %}Enrollments{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'school:enrollment-add' %}" class="btn btn-primary">+ Enroll Student</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    {% if enrollments %}
+    <table class="table">
+        <thead>
+            <tr><th>Student</th><th>Course</th><th>Enrolled On</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+            {% for e in enrollments %}
+            <tr>
+                <td><a href="{% url 'school:student-detail' e.student.pk %}"><strong>{{ e.student.name }}</strong></a></td>
+                <td><code>{{ e.course.code }}</code> {{ e.course.title }}</td>
+                <td>{{ e.enrolled_at|date:"d M Y" }}</td>
+                <td>
+                    {% if e.is_active %}
+                        <span class="badge badge-A">Active</span>
+                    {% else %}
+                        <span class="badge badge-F">Inactive</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty-state">No enrollments yet. <a href="{% url 'school:enrollment-add' %}">Enroll a student →</a></p>
+    {% endif %}
+</div>
+{% endblock %}

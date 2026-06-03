@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Courses{% endblock %}
+{% block page_title %}Courses{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'school:course-add' %}" class="btn btn-primary">+ Add Course</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    {% if courses %}
+    <table class="table">
+        <thead>
+            <tr><th>Code</th><th>Title</th><th>Teacher</th><th>Students</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+            {% for course in courses %}
+            <tr>
+                <td><code>{{ course.code }}</code></td>
+                <td><strong>{{ course.title }}</strong></td>
+                <td>{{ course.teacher|default:"<span class='text-muted'>Unassigned</span>" }}</td>
+                <td>{{ course.student_count }}</td>
+                <td class="actions">
+                    <a href="{% url 'school:course-detail' course.pk %}" class="btn btn-sm btn-ghost">View</a>
+                    <a href="{% url 'school:course-edit' course.pk %}" class="btn btn-sm btn-outline">Edit</a>
+                    <a href="{% url 'school:course-delete' course.pk %}" class="btn btn-sm btn-danger">Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty-state">No courses yet. <a href="{% url 'school:course-add' %}">Create one →</a></p>
+    {% endif %}
+</div>
+{% endblock %}
